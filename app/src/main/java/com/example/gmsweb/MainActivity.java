@@ -1,6 +1,5 @@
 package com.example.gmsweb;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -97,7 +96,11 @@ public class MainActivity extends AppCompatActivity {
                             MainActivity.this,
                             status,
                             String.valueOf(PLAY_SERVICES_RESOLUTION_REQUEST));
-                    updateLauncher.launch(resolution);
+                    if (resolution != null) {
+                        updateLauncher.launch(resolution);
+                    } else {
+                        notifyPage();
+                    }
                 } else {
                     notifyPage();
                 }
@@ -107,10 +110,18 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void openPlayStore() {
             runOnUiThread(() -> {
-                Intent intent = new Intent(
+                Intent marketIntent = new Intent(
                         Intent.ACTION_VIEW,
                         Uri.parse("market://details?id=com.google.android.gms"));
-                startActivity(intent);
+                if (marketIntent.resolveActivity(getPackageManager()) != null) {
+                    startActivity(marketIntent);
+                    return;
+                }
+
+                Intent webIntent = new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.gms"));
+                startActivity(webIntent);
             });
         }
     }

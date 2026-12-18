@@ -6,6 +6,27 @@ android {
     namespace "com.example.gmsweb"
     compileSdk 36
 
+    def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    def keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    def keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    def keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    def signingAvailable = keystorePath
+            && keystorePassword
+            && keyAlias
+            && keyPassword
+            && file(keystorePath).isFile()
+
+    if (signingAvailable) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAlias
+                keyPassword keyPassword
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "com.example.gmsweb"
         minSdk 24
@@ -18,6 +39,9 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            if (signingAvailable) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
